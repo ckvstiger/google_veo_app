@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>座號與作品網址 1 對 1 總覽</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(37, 99, 235, 0.07), transparent 42%),
+        radial-gradient(circle at top left, rgba(99, 102, 241, 0.06), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding: 28px 16px 56px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .title-group h1 {
+      font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+    }
+
+    .teacher-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      text-decoration: none;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.16s ease;
+    }
+
+    .chip-link:hover {
+      color: var(--primary);
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stat-label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-top: 4px;
+    }
+
+    .stat-value.primary { color: var(--primary); }
+    .stat-value.amber { color: var(--amber); }
+
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .stat-icon.primary {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+
+    .stat-icon.amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+
+    /* Toolbar */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      flex: 1 1 320px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 230px;
+      max-width: 360px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 12px 9px 36px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface-subtle);
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      font-family: inherit;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #ffffff;
+    }
+
+    .btn-subtle {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .btn-subtle:hover {
+      background: #dbeafe;
+      border-color: #93c5fd;
+      color: var(--primary-hover);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    /* Section Card */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .panel-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .count-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .panel-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      background: #fcfdff;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr {
+      transition: background-color 0.14s ease;
+    }
+
+    tbody tr:hover {
+      background: #f8fbff;
+    }
+
+    .seat-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 54px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .seat-badge.missing {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: var(--amber-border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      min-width: 66px;
+    }
+
+    .student-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 110px;
+    }
+
+    .student-name {
+      font-weight: 600;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .student-name.empty {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .pc-tag {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .url-cell {
+      max-width: 440px;
+    }
+
+    .url-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      word-break: break-all;
+      display: inline-block;
+      line-height: 1.45;
+    }
+
+    .url-link:hover {
+      text-decoration: underline;
+      color: var(--primary-hover);
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .edit-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .seat-input {
+      width: 68px;
+      padding: 6px 8px;
+      border: 1px solid var(--primary);
+      border-radius: 7px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .seat-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .empty-state {
+      padding: 42px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      margin-top: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 720px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      th:nth-child(2),
+      td:nth-child(2) {
+        min-width: 96px;
+      }
+
+      .toolbar {
+        padding: 12px;
+      }
+
+      .search-box {
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="title-group">
+        <h1>
+          座號與網址 1 對 1 清單
+          <span class="title-badge">refv3.txt 整理</span>
+        </h1>
+        <p class="subtitle">依座號由小到大排列，每位學生對應一個專屬 AI Studio 作品網址，點擊即可開啟或複製。</p>
+      </div>
+      <div class="teacher-links" aria-label="老師參考連結">
+        <a class="chip-link" href="https://ai.studio/apps/44609330-7b7d-4ad2-a62c-0c5b09079409" target="_blank" rel="noopener noreferrer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          老師範例 App
+        </a>
+        <a class="chip-link" href="https://ckvstiger.github.io/2nd/math/index.html" target="_blank" rel="noopener noreferrer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          課程網站
+        </a>
+      </div>
+    </header>
+
+    <section class="stats-grid" aria-label="統計摘要">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">作品總數（不重複）</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">已對應座號</div>
+          <div class="stat-value primary" id="stat-mapped">0</div>
+        </div>
+        <div class="stat-icon primary">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">待補登座號</div>
+          <div class="stat-value amber" id="stat-missing">0</div>
+        </div>
+        <div class="stat-icon amber">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="篩選與工具">
+      <div class="toolbar-left">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="搜尋座號、姓名、電腦編號或網址..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="篩選狀態">
+          <button type="button" class="tab-btn active" data-filter="all">全部</button>
+          <button type="button" class="tab-btn" data-filter="mapped">已對應座號</button>
+          <button type="button" class="tab-btn" data-filter="missing">待補座號</button>
+        </div>
+      </div>
+
+      <div class="toolbar-actions">
+        <button type="button" class="btn btn-subtle" id="copy-all-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          複製 1 對 1 清單
+        </button>
+        <button type="button" class="btn" id="reset-btn" style="display: none;">
+          還原原始資料
+        </button>
+      </div>
+    </section>
+
+    <main id="content-area"></main>
+
+    <footer class="footer">
+      資料來源：refv3.txt（已自動合併重複訊息並排除非學生網址；可點擊「補填座號」於本機瀏覽器暫存修正）
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "seat_url_mapping_overrides_v3";
+
+    // 從 refv3.txt 解析並去重後的學生資料（每位電腦／學生對應 1 個網址）
+    const INITIAL_ENTRIES = [
+      {
+        id: "PC-03",
+        seat: "03",
+        name: "李英慈",
+        pc: "PC-03",
+        url: "https://ai.studio/apps/a4f831ed-d16b-46ed-bed1-ad3bb6b7d324"
+      },
+      {
+        id: "PC-17",
+        seat: "04",
+        name: "周姸汝",
+        pc: "PC-17",
+        url: "https://ai.studio/apps/64b91f6e-5482-4e2a-b0a0-5dc499af179a"
+      },
+      {
+        id: "PC-11",
+        seat: "06",
+        name: "",
+        pc: "PC-11",
+        url: "https://ai.studio/apps/a9c8c978-f600-427e-ba5f-65408119f903"
+      },
+      {
+        id: "PC-15",
+        seat: "07",
+        name: "",
+        pc: "PC-15",
+        url: "https://aistudio.google.com/apps/65749b14-5536-4a7e-af1b-75a97d0a0981?showAssistant=true&showPreview=true"
+      },
+      {
+        id: "PC-20",
+        seat: "10",
+        name: "蔡媗婷",
+        pc: "PC-20",
+        url: "https://ai.studio/apps/a1c19055-d07c-4127-ab6e-e73fa91d5b1c"
+      },
+      {
+        id: "PC-13",
+        seat: "15",
+        name: "",
+        pc: "PC-13",
+        url: "https://ai.studio/apps/ee6600de-55e1-48fe-a01a-7450f1748ba9"
+      },
+      {
+        id: "PC-34",
+        seat: "16",
+        name: "",
+        pc: "PC-34",
+        url: "https://ai.studio/apps/02c642a2-99e5-4b72-acc8-437f8d3cc14a"
+      },
+      {
+        id: "PC-36",
+        seat: "20",
+        name: "黃郁翔",
+        pc: "PC-36",
+        url: "https://ai.studio/apps/063e0d0d-97e0-4844-b382-025e2d579204"
+      },
+      {
+        id: "PC-31",
+        seat: "21",
+        name: "楊士德",
+        pc: "PC-31",
+        url: "https://ai.studio/apps/3c9adbfb-15a2-4254-b972-c3853fff1457"
+      },
+      {
+        id: "PC-35",
+        seat: "25",
+        name: "鍾百越",
+        pc: "PC-35",
+        url: "https://ai.studio/apps/5dba8dda-1eda-4bf2-8b24-77c44c976f03"
+      },
+      {
+        id: "PC-37",
+        seat: "26",
+        name: "高于翔",
+        pc: "PC-37",
+        url: "https://ai.studio/apps/5717520b-ae97-4109-b3dc-11792943d6b4"
+      },
+      {
+        id: "PC-38",
+        seat: "28",
+        name: "",
+        pc: "PC-38",
+        url: "https://ai.studio/apps/45937784-c249-4386-8945-570aaad72637"
+      },
+      {
+        id: "PC-02",
+        seat: "30",
+        name: "",
+        pc: "PC-02",
+        url: "https://ai.studio/apps/2521d287-3172-4900-a11b-b74131273120"
+      },
+      {
+        id: "PC-19",
+        seat: "31",
+        name: "蔡亦琇",
+        pc: "PC-19",
+        url: "https://ai.studio/apps/6cba2623-8c73-4898-9a14-372f58f8d464"
+      },
+      {
+        id: "PC-14",
+        seat: "",
+        name: "李依諠",
+        pc: "PC-14",
+        url: "https://ai.studio/apps/f34ce361-5915-449d-911f-03bf8c288804"
+      }
+    ];
+
+    let activeFilter = "all";
+    let searchQuery = "";
+    let editingId = null;
+    let toastTimer = null;
+
+    function loadOverrides() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveOverrides(overrides) {
+      try {
+        if (Object.keys(overrides).length === 0) {
+          localStorage.removeItem(STORAGE_KEY);
+        } else {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(overrides));
+        }
+      } catch {
+        // Ignore storage quota / privacy mode errors
+      }
+    }
+
+    function formatSeat(value) {
+      const cleaned = String(value || "").trim().replace(/\D/g, "");
+      if (!cleaned) return "";
+      const num = parseInt(cleaned, 10);
+      if (Number.isNaN(num) || num <= 0) return "";
+      return String(num).padStart(2, "0");
+    }
+
+    function getEntries() {
+      const overrides = loadOverrides();
+      return INITIAL_ENTRIES.map((item) => {
+        const overrideSeat = overrides[item.id];
+        return {
+          ...item,
+          seat: overrideSeat !== undefined ? overrideSeat : item.seat
+        };
+      });
+    }
+
+    function sortBySeat(list) {
+      return [...list].sort((a, b) => {
+        const sa = a.seat ? parseInt(a.seat, 10) : Infinity;
+        const sb = b.seat ? parseInt(b.seat, 10) : Infinity;
+        if (sa !== sb) return sa - sb;
+        return a.pc.localeCompare(b.pc, "en", { numeric: true });
+      });
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2200);
+    }
+
+    async function copyText(text, successMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      }
+    }
+
+    function createRow(entry) {
+      const tr = document.createElement("tr");
+
+      // 1. Seat cell
+      const tdSeat = document.createElement("td");
+      if (editingId === entry.id) {
+        const wrap = document.createElement("div");
+        wrap.className = "edit-inline";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.inputMode = "numeric";
+        input.maxLength = 3;
+        input.className = "seat-input";
+        input.value = entry.seat;
+        input.placeholder = "座號";
+        input.setAttribute("aria-label", "輸入座號");
+
+        const commit = () => {
+          const formatted = formatSeat(input.value);
+          const overrides = loadOverrides();
+          const original = INITIAL_ENTRIES.find((i) => i.id === entry.id);
+          if (formatted === original.seat) {
+            delete overrides[entry.id];
+          } else {
+            overrides[entry.id] = formatted;
+          }
+          saveOverrides(overrides);
+          editingId = null;
+          render();
+          showToast(formatted ? `已更新 ${entry.pc} 座號為 ${formatted} 號` : `已清除 ${entry.pc} 座號`);
+        };
+
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") commit();
+          if (e.key === "Escape") {
+            editingId = null;
+            render();
+          }
+        });
+
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "btn btn-primary btn-sm";
+        saveBtn.textContent = "儲存";
+        saveBtn.addEventListener("click", commit);
+
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "btn btn-sm";
+        cancelBtn.textContent = "取消";
+        cancelBtn.addEventListener("click", () => {
+          editingId = null;
+          render();
+        });
+
+        wrap.append(input, saveBtn, cancelBtn);
+        tdSeat.appendChild(wrap);
+        setTimeout(() => {
+          input.focus();
+          input.select();
+        }, 0);
+      } else {
+        const badge = document.createElement("span");
+        badge.className = entry.seat ? "seat-badge" : "seat-badge missing";
+        badge.textContent = entry.seat ? `${entry.seat} 號` : "未填座號";
+        tdSeat.appendChild(badge);
+      }
+
+      // 2. Student info cell
+      const tdInfo = document.createElement("td");
+      const meta = document.createElement("div");
+      meta.className = "student-meta";
+
+      const nameEl = document.createElement("span");
+      nameEl.className = entry.name ? "student-name" : "student-name empty";
+      nameEl.textContent = entry.name || "未填姓名";
+
+      const pcEl = document.createElement("span");
+      pcEl.className = "pc-tag";
+      pcEl.textContent = entry.pc;
+
+      meta.append(nameEl, pcEl);
+      tdInfo.appendChild(meta);
+
+      // 3. URL cell
+      const tdUrl = document.createElement("td");
+      tdUrl.className = "url-cell";
+      const link = document.createElement("a");
+      link.className = "url-link";
+      link.href = entry.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = entry.url;
+      tdUrl.appendChild(link);
+
+      // 4. Actions cell
+      const tdActions = document.createElement("td");
+      const actions = document.createElement("div");
+      actions.className = "row-actions";
+
+      const openLink = document.createElement("a");
+      openLink.className = "btn btn-primary btn-sm";
+      openLink.href = entry.url;
+      openLink.target = "_blank";
+      openLink.rel = "noopener noreferrer";
+      openLink.textContent = "開啟";
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "btn btn-sm";
+      copyBtn.textContent = "複製";
+      copyBtn.addEventListener("click", () => {
+        const label = entry.seat ? `${entry.seat} 號` : entry.pc;
+        copyText(entry.url, `已複製 ${label} 的網址`);
+      });
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn btn-sm";
+      editBtn.textContent = entry.seat ? "改座號" : "補填座號";
+      editBtn.addEventListener("click", () => {
+        editingId = entry.id;
+        render();
+      });
+
+      actions.append(openLink, copyBtn, editBtn);
+      tdActions.appendChild(actions);
+
+      tr.append(tdSeat, tdInfo, tdUrl, tdActions);
+      return tr;
+    }
+
+    function createPanel(title, hint, rows) {
+      const section = document.createElement("section");
+      section.className = "panel";
+
+      const header = document.createElement("div");
+      header.className = "panel-header";
+
+      const titleWrap = document.createElement("div");
+      titleWrap.className = "panel-title";
+      titleWrap.textContent = title;
+
+      const countPill = document.createElement("span");
+      countPill.className = "count-pill";
+      countPill.textContent = `${rows.length} 筆`;
+      titleWrap.appendChild(countPill);
+
+      const hintEl = document.createElement("div");
+      hintEl.className = "panel-hint";
+      hintEl.textContent = hint;
+
+      header.append(titleWrap, hintEl);
+      section.appendChild(header);
+
+      const tableWrap = document.createElement("div");
+      tableWrap.className = "table-wrap";
+
+      const table = document.createElement("table");
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>座號</th>
+            <th>姓名 / 電腦</th>
+            <th>作品網址（1 對 1）</th>
+            <th style="text-align:right;">操作</th>
+          </tr>
+        </thead>
+      `;
+
+      const tbody = document.createElement("tbody");
+      rows.forEach((entry) => tbody.appendChild(createRow(entry)));
+      table.appendChild(tbody);
+      tableWrap.appendChild(table);
+      section.appendChild(tableWrap);
+
+      return section;
+    }
+
+    function render() {
+      const allEntries = sortBySeat(getEntries());
+      const mappedAll = allEntries.filter((e) => Boolean(e.seat));
+      const missingAll = allEntries.filter((e) => !e.seat);
+
+      document.getElementById("stat-total").textContent = allEntries.length;
+      document.getElementById("stat-mapped").textContent = mappedAll.length;
+      document.getElementById("stat-missing").textContent = missingAll.length;
+
+      const hasOverrides = Object.keys(loadOverrides()).length > 0;
+      document.getElementById("reset-btn").style.display = hasOverrides ? "inline-flex" : "none";
+
+      const q = searchQuery.trim().toLowerCase();
+      const matchesQuery = (e) => {
+        if (!q) return true;
+        return (
+          e.seat.toLowerCase().includes(q) ||
+          e.name.toLowerCase().includes(q) ||
+          e.pc.toLowerCase().includes(q) ||
+          e.url.toLowerCase().includes(q)
+        );
+      };
+
+      const mapped = mappedAll.filter(matchesQuery);
+      const missing = missingAll.filter(matchesQuery);
+
+      const container = document.getElementById("content-area");
+      container.innerHTML = "";
+
+      const showMapped = activeFilter === "all" || activeFilter === "mapped";
+      const showMissing = activeFilter === "all" || activeFilter === "missing";
+
+      let renderedPanels = 0;
+
+      if (showMapped && mapped.length > 0) {
+        container.appendChild(
+          createPanel(
+            "座號 ↔ 網址對應表",
+            "依座號由小到大排序",
+            mapped
+          )
+        );
+        renderedPanels++;
+      }
+
+      if (showMissing && missing.length > 0) {
+        container.appendChild(
+          createPanel(
+            "待補登座號清單",
+            "原始紀錄僅提供電腦編號或姓名，尚未填寫座號",
+            missing
+          )
+        );
+        renderedPanels++;
+      }
+
+      if (renderedPanels === 0) {
+        const emptyPanel = document.createElement("section");
+        emptyPanel.className = "panel";
+        const emptyDiv = document.createElement("div");
+        emptyDiv.className = "empty-state";
+        emptyDiv.textContent = q
+          ? `找不到符合「${searchQuery}」的資料。`
+          : "目前這個分類沒有資料。";
+        emptyPanel.appendChild(emptyDiv);
+        container.appendChild(emptyPanel);
+      }
+    }
+
+    // Event listeners
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    document.getElementById("copy-all-btn").addEventListener("click", () => {
+      const entries = sortBySeat(getEntries());
+      const lines = entries.map((e) => {
+        const left = e.seat ? `${e.seat}號` : `未填座號(${e.pc}${e.name ? " " + e.name : ""})`;
+        return `${left}\t${e.url}`;
+      });
+      copyText(lines.join("\n"), `已複製全部 ${entries.length} 筆座號與網址清單`);
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      saveOverrides({});
+      editingId = null;
+      render();
+      showToast("已還原為 refv3.txt 原始座號資料");
+    });
+
+    render();
+  </script>
+</body>
+</html>
